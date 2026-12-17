@@ -19,6 +19,7 @@ import (
 
 	platformv1alpha1 "github.com/ahewoo/scheduled-scale-operator/api/v1alpha1"
 	"github.com/ahewoo/scheduled-scale-operator/internal/scheduler"
+	"github.com/ahewoo/scheduled-scale-operator/internal/validation"
 )
 
 // ScheduledScaleReconciler translates ScheduledScale schedules into scale
@@ -47,6 +48,10 @@ func (r *ScheduledScaleReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	if ss.Spec.Suspend {
 		logger.V(1).Info("reconciliation suspended", "name", ss.Name)
 		return ctrl.Result{}, nil
+	}
+
+	if err := validation.ValidateSpec(&ss.Spec); err != nil {
+		return r.fail(ctx, &ss, "InvalidSpec", err.Error())
 	}
 
 	loc := time.UTC

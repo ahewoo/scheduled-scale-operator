@@ -1,0 +1,23 @@
+apiVersion: platform.ahewoo.dev/v1alpha1
+kind: ScheduledScale
+metadata:
+  name: checkout-api-hours
+  namespace: prod
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: checkout-api
+  minReplicas: 2
+  maxReplicas: 10
+  timeZone: Europe/Prague
+  schedules:
+    - name: business-hours
+      cron: "0 8 * * 1-5"
+      replicas: 8
+    - name: evening-tail
+      cron: "0 20 * * 1-5"
+      replicas: 4
+    - name: nights
+      cron: "0 22 * * *"
+      replicas: 2
