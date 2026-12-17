@@ -1,0 +1,10 @@
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.txt
+.env
+.vscode/
+.idea/
+*.swp
