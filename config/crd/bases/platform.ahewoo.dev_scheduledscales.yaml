@@ -1,0 +1,122 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: scheduledscales.platform.ahewoo.dev
+spec:
+  group: platform.ahewoo.dev
+  names:
+    kind: ScheduledScale
+    listKind: ScheduledScaleList
+    plural: scheduledscales
+    singular: scheduledscale
+    shortNames:
+      - ssc
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Target
+          type: string
+          jsonPath: .spec.targetRef.name
+        - name: Active
+          type: string
+          jsonPath: .status.activeSchedule
+        - name: Desired
+          type: integer
+          jsonPath: .status.desiredReplicas
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          required:
+            - spec
+          properties:
+            spec:
+              type: object
+              required:
+                - targetRef
+                - minReplicas
+                - maxReplicas
+                - schedules
+              properties:
+                targetRef:
+                  type: object
+                  required:
+                    - apiVersion
+                    - kind
+                    - name
+                  properties:
+                    apiVersion:
+                      type: string
+                    kind:
+                      type: string
+                    name:
+                      type: string
+                minReplicas:
+                  type: integer
+                  minimum: 0
+                maxReplicas:
+                  type: integer
+                  minimum: 0
+                timeZone:
+                  type: string
+                  default: UTC
+                suspend:
+                  type: boolean
+                schedules:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required:
+                      - name
+                      - cron
+                      - replicas
+                    properties:
+                      name:
+                        type: string
+                      cron:
+                        type: string
+                      replicas:
+                        type: integer
+                        minimum: 0
+            status:
+              type: object
+              properties:
+                observedGeneration:
+                  type: integer
+                  format: int64
+                currentReplicas:
+                  type: integer
+                desiredReplicas:
+                  type: integer
+                activeSchedule:
+                  type: string
+                lastScheduleTime:
+                  type: string
+                  format: date-time
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      status:
+                        type: string
+                      reason:
+                        type: string
+                      message:
+                        type: string
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                      observedGeneration:
+                        type: integer
+                        format: int64
